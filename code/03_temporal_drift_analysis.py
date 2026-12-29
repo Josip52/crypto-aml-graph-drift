@@ -107,6 +107,8 @@ def get_train_slice(labeled: pd.DataFrame, regime: str, t: int) -> pd.DataFrame:
         return labeled[(labeled["time_step"] >= max(1, t - 5)) & (labeled["time_step"] <= t - 1)]
     if regime == "Expanding (Delay=2)":
         return labeled[labeled["time_step"] <= t - 3]
+    if regime == "Sliding W=20 (Delay=2)":
+        return labeled[(labeled["time_step"] >= max(1, t - 22)) & (labeled["time_step"] <= t - 3)]
     if regime == "Sliding W=10 (Delay=2)":
         return labeled[(labeled["time_step"] >= max(1, t - 12)) & (labeled["time_step"] <= t - 3)]
     raise ValueError(f"Unknown regime: {regime}")
@@ -143,6 +145,7 @@ def main() -> None:
         "Sliding W=10",
         "Sliding W=5",
         "Expanding (Delay=2)",
+        "Sliding W=20 (Delay=2)",
         "Sliding W=10 (Delay=2)",
     ]
 

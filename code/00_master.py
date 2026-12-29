@@ -125,6 +125,7 @@ def main() -> None:
             ("02_train_ablation_models.py", []),
             ("03_temporal_drift_analysis.py", []),
             ("04_shap_and_robustness.py", []),
+            ("08_p1_supplementary_experiments.py", []),
             ("05_export_paper_assets.py", []),
             ("06_export_chinese_figures.py", []),
         ]

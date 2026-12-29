@@ -291,7 +291,7 @@ def plot_fig2_zh() -> None:
         layout="constrained",
     )
     x = np.arange(len(models))
-    w = 0.27
+    w = 0.28
 
     panels = [
         (ax1, "a", "pr_auc", "精确率-召回率曲线下面积（PR-AUC）", "样本外测试集 PR-AUC（第 35–49 期）"),
@@ -304,7 +304,7 @@ def plot_fig2_zh() -> None:
             bars = ax.bar(
                 x + (j - 1) * w,
                 vals,
-                width=w * 0.88,
+                width=w * 0.84,
                 label=fs_zh,
                 color=col,
                 edgecolor="white",
@@ -318,7 +318,7 @@ def plot_fig2_zh() -> None:
                     f"{v:.3f}",
                     ha="center",
                     va="bottom",
-                    fontsize=5.3,
+                    fontsize=4.8,
                     color="#222222",
                     zorder=4,
                 )
@@ -354,7 +354,7 @@ def plot_fig3_zh() -> None:
         ("Expanding", "扩展窗口（Expanding）", PALETTE["blue_mid"], "-", "s", 1.25, 3.0, 4),
         ("Sliding W=20", "20期滑动窗口（Sliding W=20）", PALETTE["red_strong"], "-", "D", 1.65, 3.3, 6),
         ("Expanding (Delay=2)", "扩展窗口延迟2期（Delay=2）", PALETTE["teal"], ":", "^", 1.2, 3.2, 4),
-        ("Sliding W=10 (Delay=2)", "10期滑动延迟2期（Delay=2）", PALETTE["amber"], "-.", "v", 1.2, 3.2, 5),
+        ("Sliding W=20 (Delay=2)", "20期滑动延迟2期（Delay=2）", PALETTE["amber"], "-.", "v", 1.2, 3.2, 5),
     ]
 
     fig, (ax1, ax2) = plt.subplots(

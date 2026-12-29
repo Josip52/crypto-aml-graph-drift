@@ -9,9 +9,9 @@
 - **PDF 成稿**：[`research—paper/manuscript_zh.pdf`](research—paper/manuscript_zh.pdf)
 
 **研究核心发现**：
-1. **图谱结构增量**：相较单笔局部特征（93 维），引入 1 跳邻域聚合与无未来信息泄露的 12 维时间步内显式图拓扑特征（共 177 维）后，逻辑回归、随机森林、LightGBM 与 XGBoost 四类模型的样本外 PR-AUC 均显著提升（$p < 0.001$）；LightGBM 在 90.80% 精确率下将人工预警核查量较逻辑回归减少 82.2%。
-2. **跨期概念漂移与标签延迟**：第 43 时间步暗网市场关闭冲击后，静态离线模型 PR-AUC 骤降至 0.0431–0.0498；正类加权梯度提升树通过滚动更新迅速恢复（LightGBM 20 期滑动窗口 PR-AUC 恢复至 0.6881，XGBoost 扩展窗口 F1 提升至 0.5660），但 2 期标签核查延迟会导致冲击后 PR-AUC 损失 68.9%–71.8%。
-3. **TreeSHAP 归因与路由漂移**：图结构特征贡献 34.89%–36.76% 的总 `|SHAP|` 权重并在冲击后上升 2.39 个百分点，反向 PageRank 归因占比上升 45.2%，结合漏检个案提示部分非法资金在冲击后借道高中心性枢纽伪装路由。
+1. **图谱结构增量**：相较单笔局部特征（93 维），引入 1 跳邻域聚合与无跨期泄露的 12 维时间步内显式图拓扑特征（共 177 维）后，逻辑回归、随机森林、LightGBM 与 XGBoost 四类模型的样本外 PR-AUC 均显著提升（5,000 次配对 Bootstrap $p < 0.001$，15 期聚类分块检验稳健）；在等召回率（70%–75%）下 LightGBM 较逻辑回归减少 68.6%–76.4% 预警量，且 12 维显式拓扑使全部五类模型（含 CatBoost）的 Brier 概率校准分数严格下降。
+2. **跨期概念漂移与标签延迟**：第 43 时间步暗网市场关闭冲击后，静态离线模型 PR-AUC 骤降至 0.0431–0.0498；等预警预算（Top-100）下扩展重训随机森林捕获 69 笔（PR-AUC 0.5500），摆脱了默认 0.5 阈值截断（F1 = 0.0452），而 LightGBM 20 期滑动窗口仍以 84 笔捕获与 0.6881 的 PR-AUC（5 种子 `0.6644 ± 0.0236`；400 树达 0.7380）保持领先，并将冲击后未标注预警率压低至 2.56%–4.13%；2 期纯标签延迟令 `Sliding W=20` 冲击后 PR-AUC 下降 60.4%（扩展窗口下降 68.9%–71.8%）。
+3. **静动态 TreeSHAP 归因与拓扑漂移**：静态模型图结构特征贡献 34.89%–36.76% 的总 `|SHAP|` 权重，冲击后非法子集 10/12 项拓扑发生显著漂移（反向 PageRank +38.6%、下游后继平均度 +306.2%，BH-FDR $q < 0.01$）；动态 `LightGBM Sliding W=20` 将非法子集图结构 `|SHAP|` 占比由 19.89% 提至 42.51%，并将漏检个案 `txId=32054179` 的反向 PageRank 负向惩罚削减 93.9%。
 
 ## 2. 数据来源（仅说明来源，不托管原始大文件）
 
@@ -25,11 +25,11 @@
 
 ```text
 .
-├── code/                      # 00–07 全流程实证、制图与论文排版脚本（全局 SEED = 42）
+├── code/                      # 00–08 全流程实证、P1 补充检验、制图与论文排版脚本（全局 SEED = 42）
 ├── data/
 │   └── README.md              # Elliptic 官方数据来源、字段说明与一键下载指引
 ├── outputs/
-│   ├── tables/                # 自动导出的全部 11 张 CSV 实证结果表
+│   ├── tables/                # 自动导出的全部 16 张 CSV 实证结果表（含 5 张 p1_* 补充检验表）
 │   ├── figures_zh/            # 论文正文使用的 4 张中文高清图（PNG/PDF/SVG/TIFF）及质检报告
 │   └── figures/               # 英文过程诊断与 SHAP 蜂群图
 ├── research—paper/            # 论文成稿（Markdown / Word / PDF）、分节草稿、证据卡与审校记录
@@ -59,9 +59,10 @@ python code/00_master.py
 | 0 | `code/00_download_elliptic.py` | 下载并解压 Elliptic 官方原始 CSV | `data/raw/*.csv` |
 | 1 | `code/01_eda_and_graph_features.py` | 跨期边为 0 与主键唯一性校验、12 维显式图拓扑构造及单变量检验 | `table1_eda_summary.csv`、`table1b_timestep_stats.csv`、`table1c_graph_feature_ttest.csv`（**表 3-1、表 3-3**） |
 | 2 | `code/02_train_ablation_models.py` | 特征消融（93/105/165/177 维）、防泄露验证寻优阈值与 1,000 次配对 Bootstrap 检验 | `table2_ablation_benchmark.csv`、`table2b_ablation_delta_ci.csv`（**表 4-1**） |
-| 3 | `code/03_temporal_drift_analysis.py` | 跨期静态 / 扩展 / 滑动窗口 / 2 期延迟滚动更新评估 | `table3_drift_summary.csv`、`table3b_per_step_metrics.csv`（**表 4-2**） |
+| 3 | `code/03_temporal_drift_analysis.py` | 跨期静态 / 扩展 / 滑动窗口 / 3 组 2 期纯延迟滚动更新评估（含 `Sliding W=20 (Delay=2)`） | `table3_drift_summary.csv`、`table3b_per_step_metrics.csv`（**表 4-2**） |
 | 4 | `code/04_shap_and_robustness.py` | 全量测试集 TreeSHAP 归因与冲击漂移分解、多时间切分 / 权重 / 去枢纽稳健性检验 | `table4_shap_global.csv`、`table4b_shap_group_and_drift.csv`、`table4c_case_attributions.csv`、`table5_robustness.csv`（**表 4-3、表 4-4**） |
-| 5 | `code/06_export_chinese_figures.py` | 按期刊双栏规范导出 4 张中文高清图及对齐 / 碰撞质检报告 | `outputs/figures_zh/fig1_zh`–`fig4_zh`（**图 3-1、图 4-1 至图 4-3**） |
-| 6 | `code/07_export_manuscript_docx_pdf.py` | 将 Markdown 稿件与图表自动排版为三线表 Word 并导出 PDF | `research—paper/manuscript_zh.docx`、`manuscript_zh.pdf` |
+| 5 | `code/08_p1_supplementary_experiments.py` | 等召回率与 Brier/Log-Loss 校准、5,000 次与时间步分块 Bootstrap、Top-K 与未标注预警、动态 W=20 TreeSHAP 与 FDR 漂移、5 种子稳定性 | `p1_equal_recall_and_calibration.csv`、`p1_block_and_boot5000_inference.csv`、`p1_postshock_topk_and_unlabeled.csv`、`p1_dynamic_shap_and_illicit_drift.csv`、`p1_multi_seed_stability.csv`（**附录 C 表 C-1 至 C-4**） |
+| 6 | `code/06_export_chinese_figures.py` | 按期刊双栏规范导出 4 张中文高清图及对齐 / 碰撞质检报告 | `outputs/figures_zh/fig1_zh`–`fig4_zh`（**图 3-1、图 4-1 至图 4-3**） |
+| 7 | `code/07_export_manuscript_docx_pdf.py` | 将 Markdown 稿件与图表自动排版为三线表 Word 并导出 PDF | `research—paper/manuscript_zh.docx`、`manuscript_zh.pdf` |
 
 > 注：完整代码包含 `CatBoost` 对比结果（与主文梯度提升树结论一致）；为与正文 4 张中文图保持严格一一对应，正文主表聚焦逻辑回归、随机森林、LightGBM 与 XGBoost 四类模型。

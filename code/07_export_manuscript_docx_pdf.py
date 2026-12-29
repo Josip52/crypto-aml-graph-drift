@@ -112,6 +112,12 @@ def format_math_inline(p, expr: str, size_pt: float, base_bold: bool, east_asia:
     s = s.replace(r"\Delta", "Δ")
     s = s.replace(r"\times", "×")
     s = s.replace(r"\neq", "≠")
+    s = s.replace(r"\le", "≤")
+    s = s.replace(r"\ge", "≥")
+    s = s.replace(r"\approx", "≈")
+    s = s.replace(r"\pm", "±")
+    s = s.replace(r"\min", "min")
+    s = s.replace(r"\max", "max")
     s = s.replace(r"\in", "∈")
     s = s.replace(r"\mid", "|")
     s = s.replace(r"\dots", "…")
@@ -254,15 +260,23 @@ def get_table_layout(caption: str, ncols: int) -> tuple[list[float], float, bool
     if "表 3-2" in caption:
         return [2.7, 5.2, 7.1], 9.0, True
     if "表 3-3" in caption:
-        return [2.5, 1.15, 1.15, 1.05, 1.1, 1.05, 1.85, 1.85, 1.6, 1.7], 7.8, True
+        return [2.5, 1.15, 1.15, 1.05, 1.1, 1.05, 1.85, 1.85, 1.65, 1.65], 7.8, True
     if "表 4-1" in caption:
-        return [1.45, 3.85, 1.3, 1.3, 1.75, 1.85, 3.5], 8.2, True
+        return [1.55, 3.70, 1.15, 1.15, 1.60, 2.65, 3.20], 8.1, True
     if "表 4-2" in caption:
-        return [1.45, 2.65, 1.45, 1.15, 1.25, 1.45, 1.15, 1.25, 3.2], 8.0, False
+        return [1.35, 2.55, 1.30, 1.05, 1.15, 1.30, 1.05, 1.15, 1.35, 2.75], 7.7, False
     if "表 4-3" in caption:
         return [2.2, 1.2, 2.1, 2.1, 2.2, 2.2, 3.0], 9.0, True
     if "表 4-4" in caption:
         return [2.35, 2.55, 1.45, 2.35, 2.35, 2.35, 1.6], 8.0, True
+    if "表 C-1" in caption:
+        return [1.60, 1.80, 2.00, 1.45, 1.20, 1.80, 1.65, 1.80, 1.70], 7.6, True
+    if "表 C-2" in caption:
+        return [1.6, 2.8, 1.6, 1.6, 1.6, 1.6, 2.1, 2.1], 7.6, True
+    if "表 C-3" in caption:
+        return [2.1, 3.1, 1.6, 1.6, 1.6, 1.8, 3.2], 7.8, True
+    if "表 C-4" in caption:
+        return [2.25, 2.10, 1.85, 1.85, 1.40, 1.85, 1.85, 1.85], 7.3, True
     w = round(15.0 / ncols, 2)
     return [w] * ncols, 9.0, True
 
@@ -341,8 +355,8 @@ def add_markdown_table(doc: Document, md_lines: list[str], caption: str):
                 # Keep all rows + trailing table note together
                 p.paragraph_format.keep_with_next = True
             elif "表 4-2" in caption:
-                # Keep header with first row, and keep each 6-row model block unbroken
-                if r_idx == 0 or (r_idx >= 1 and (r_idx % 6) != 0):
+                # Keep header with first row, and keep each 7-row model block unbroken
+                if r_idx == 0 or (r_idx >= 1 and (r_idx % 7) != 0):
                     p.paragraph_format.keep_with_next = True
 
             is_hdr = r_idx == 0
@@ -435,21 +449,21 @@ def add_code_block(doc: Document, code_lines: list[str]):
             "</w:tcBorders>"
         )
     )
-    set_cell_margins(cell, top=80, bottom=80, left=110, right=110)
+    set_cell_margins(cell, top=55, bottom=55, left=105, right=105)
 
     p = cell.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    p.paragraph_format.line_spacing = 1.1
+    p.paragraph_format.line_spacing = 1.03
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(0)
     p.paragraph_format.first_line_indent = Pt(0)
     code_text = "\n".join(code_lines)
     r = p.add_run(code_text)
-    set_run_fonts(r, "宋体", "Consolas", 8.5, bold=False, color=(30, 30, 30))
+    set_run_fonts(r, "宋体", "Consolas", 8.2, bold=False, color=(30, 30, 30))
 
     sp = doc.add_paragraph()
     sp.paragraph_format.space_before = Pt(0)
-    sp.paragraph_format.space_after = Pt(4)
+    sp.paragraph_format.space_after = Pt(2)
     sp.paragraph_format.line_spacing = 1.0
 
 
@@ -509,13 +523,13 @@ def build_cover_page(doc: Document, full_title: str):
 
     # 7 official SWUFE cover fields (clean aligned 2-column table with bottom underlines)
     fields = [
-        ("学年学期：", "", 14.0),
-        ("课程名称：", "金融科技创新与监管", 14.5),
+        ("学年学期：", "2026-2027学年度第一学期", 14.0),
+        ("课程名称：", "金融科技风险与监管", 14.5),
         ("论文题目：", full_title, 12.0),
-        ("学生学号：", "", 14.0),
-        ("学生姓名：", "", 14.0),
-        ("学    院：", "", 14.0),
-        ("年级专业：", "", 14.0),
+        ("学生学号：", "42421008", 14.0),
+        ("学生姓名：", "蒋鼎宣", 14.0),
+        ("学    院：", "金融学院", 14.0),
+        ("年级专业：", "2024级金融科技", 14.0),
     ]
     info_tbl = doc.add_table(rows=len(fields), cols=2)
     info_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -800,7 +814,7 @@ def parse_and_build():
             continue
 
         # Table caption: **表 ...**
-        if re.match(r"^\*\*表\s+\d+-\d+.*\*\*$", s):
+        if re.match(r"^\*\*表\s+[A-Z0-9]+-\d+.*\*\*$", s):
             cap = s[2:-2].strip()
             last_table_caption = cap
             p_cap = doc.add_paragraph()
@@ -817,12 +831,20 @@ def parse_and_build():
         # Figure caption: **图 ...**
         if re.match(r"^\*\*图\s+\d+-\d+.*\*\*$", s):
             cap = s[2:-2].strip()
+            # Peek next non-empty line to see if a figure note (> **图注**...) follows
+            has_note = False
+            j = i + 1
+            while j < n and not raw_lines[j].strip():
+                j += 1
+            if j < n and raw_lines[j].strip().startswith("> "):
+                has_note = True
             p_cap = doc.add_paragraph()
             p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p_cap.paragraph_format.line_spacing = 1.25
             p_cap.paragraph_format.space_before = Pt(2)
-            p_cap.paragraph_format.space_after = Pt(8)
+            p_cap.paragraph_format.space_after = Pt(2 if has_note else 8)
             p_cap.paragraph_format.first_line_indent = Pt(0)
+            p_cap.paragraph_format.keep_with_next = has_note
             add_rich_runs(p_cap, cap, size_pt=10.5, east_asia="黑体", base_bold=True)
             i += 1
             continue
