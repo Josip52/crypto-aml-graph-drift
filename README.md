@@ -1,67 +1,66 @@
-# 交易图谱、动态迭代与加密资产反洗钱识别——基于概念漂移与可解释机器学习的证据
+# Transaction Graphs, Concept Drift & Explainable ML for Crypto AML
 
-> 本仓库为论文《交易图谱、动态迭代与加密资产反洗钱识别——基于概念漂移与可解释机器学习的证据》的完整公开复现代码、实证图表、数据来源说明与论文稿件。
+An end-to-end, reproducible graph machine learning and concept-drift study on the **Elliptic Bitcoin Dataset** (**203,769 real Bitcoin transactions**, **234,355 directed edges**, **49 discrete timesteps**), evaluating leakage-free graph topology features, rolling/online retraining under structural market shocks, label-delay degradation, and TreeSHAP routing drift.
 
-## 1. 论文稿件与核心结论
+> **Reproducibility:** Fully verified on CPU (Python 3.13, fixed global `SEED = 42`). Raw CSVs (`elliptic_txs_features.csv`, 657.7 MB) are omitted due to GitHub file limits and can be fetched automatically via `code/00_download_elliptic.py` (details in [`data/README.md`](data/README.md)).
 
-- **Markdown 正文**：[`research—paper/manuscript_zh.md`](research—paper/manuscript_zh.md)
-- **Word 排版稿**：[`research—paper/manuscript_zh.docx`](research—paper/manuscript_zh.docx)
-- **PDF 成稿**：[`research—paper/manuscript_zh.pdf`](research—paper/manuscript_zh.pdf)
+---
 
-**研究核心发现**：
-1. **图谱结构增量**：相较单笔局部特征（93 维），引入 1 跳邻域聚合与无未来信息泄露的 12 维时间步内显式图拓扑特征（共 177 维）后，逻辑回归、随机森林、LightGBM 与 XGBoost 四类模型的样本外 PR-AUC 均显著提升（$p < 0.001$）；LightGBM 在 90.80% 精确率下将人工预警核查量较逻辑回归减少 82.2%。
-2. **跨期概念漂移与标签延迟**：第 43 时间步暗网市场关闭冲击后，静态离线模型 PR-AUC 骤降至 0.0431–0.0498；正类加权梯度提升树通过滚动更新迅速恢复（LightGBM 20 期滑动窗口 PR-AUC 恢复至 0.6881，XGBoost 扩展窗口 F1 提升至 0.5660），但 2 期标签核查延迟会导致冲击后 PR-AUC 损失 68.9%–71.8%。
-3. **TreeSHAP 归因与路由漂移**：图结构特征贡献 34.89%–36.76% 的总 `|SHAP|` 权重并在冲击后上升 2.39 个百分点，反向 PageRank 归因占比上升 45.2%，结合漏检个案提示部分非法资金在冲击后借道高中心性枢纽伪装路由。
+## Core Empirical Findings
 
-## 2. 数据来源（仅说明来源，不托管原始大文件）
+1. **Leakage-Free Graph Topology Uplift (177 Features):** Expanding 93 local transaction features with 1-hop neighbourhood aggregations and 12 explicit within-timestep `NetworkX` graph topology features (strictly verified zero cross-timestep edges) significantly boosted out-of-time **PR-AUC** across Logistic Regression, Random Forest, **LightGBM**, and **XGBoost** (*p* < 0.001 via 1,000× paired bootstrap). At **90.80% precision**, LightGBM cut manual compliance alert volume by **82.2%** relative to Logistic Regression.
+2. **Regime-Shift Concept Drift & Label-Delay Stress Test:** Following the darknet market shutdown shock at **timestep 43**, static offline models collapsed to **0.0431–0.0498 PR-AUC**. Positive-weighted gradient boosting recovered rapidly under rolling updates (**20-step sliding-window LightGBM restored PR-AUC to 0.6881**; expanding-window XGBoost lifted F1 to **0.5660**). Crucially, simulating a realistic **2-timestep verification label delay** erased **68.9%–71.8%** of post-shock PR-AUC—quantifying the operational cost of feedback latency.
+3. **TreeSHAP Attribution & Illicit Routing Drift:** Graph features contributed **34.89%–36.76%** of total `|SHAP|` importance and rose **+2.39 pp** post-shock, while **reverse PageRank** attribution surged **+45.2%**, indicating illicit flows increasingly routed through high-centrality hubs after the market disruption.
 
-- **官方数据集**：**Elliptic Bitcoin Dataset**（由 Elliptic 与 MIT-IBM Watson AI Lab 联合发布）
-- **获取地址**：https://www.kaggle.com/datasets/ellipticco/elliptic-data-set
-- **原始文献**：Weber, M., Domeniconi, G., Chen, J., Weidele, D. K. I., Bellei, C., Robinson, T., & Leiserson, C. E. (2019). *Anti-Money Laundering in Bitcoin: Experimenting with Graph Convolutional Networks for Financial Forensics*. KDD '19 Workshop on Anomaly Detection in Finance. arXiv:1908.02591.
-- **数据规模**：203,769 笔真实比特币交易、234,355 条时间步内有向资金边、49 个离散时间步。
-- **说明**：因原始特征表 `elliptic_txs_features.csv`（657.73 MB）超出 GitHub 单文件大小限制，本仓库仅提供数据来源说明（见 [`data/README.md`](data/README.md)）及自动下载脚本 [`code/00_download_elliptic.py`](code/00_download_elliptic.py)。
+---
 
-## 3. 仓库目录结构
+## Visual Diagnostics
+
+| Post-Shock Concept Drift & Rolling Retraining | TreeSHAP Feature Attribution & Drift |
+| :---: | :---: |
+| ![Temporal Drift Curves](outputs/figures/fig3_temporal_drift_curves.png) | ![SHAP Explainability](outputs/figures/fig4_shap_explainability.png) |
+
+---
+
+## Repository Structure
 
 ```text
 .
-├── code/                      # 00–07 全流程实证、制图与论文排版脚本（全局 SEED = 42）
-├── data/
-│   └── README.md              # Elliptic 官方数据来源、字段说明与一键下载指引
+├── code/                      # Staged pipeline scripts (00–07), global SEED = 42
+│   ├── 00_download_elliptic.py    # Automated Elliptic dataset download & extraction
+│   ├── 00_master.py               # Single-command end-to-end reproduction runner
+│   ├── 01_eda_and_graph_features.py # Integrity checks & 12 within-timestep graph features
+│   ├── 02_train_ablation_models.py  # Feature ablation (93/105/165/177), threshold & 1,000x bootstrap
+│   ├── 03_temporal_drift_analysis.py# Static vs. expanding vs. sliding window vs. 2-step delay
+│   ├── 04_shap_and_robustness.py    # TreeSHAP attribution, routing drift & hub-removal robustness
+│   └── 05–07_*.py                   # Automated table, figure & manuscript compilation
+├── data/README.md             # Official Elliptic dataset schema & download instructions
 ├── outputs/
-│   ├── tables/                # 自动导出的全部 11 张 CSV 实证结果表
-│   ├── figures_zh/            # 论文正文使用的 4 张中文高清图（PNG/PDF/SVG/TIFF）及质检报告
-│   └── figures/               # 英文过程诊断与 SHAP 蜂群图
-├── research—paper/            # 论文成稿（Markdown / Word / PDF）、分节草稿、证据卡与审校记录
-├── requirements.txt           # Python 核心依赖清单
-└── README.md
+│   ├── tables/                # 11 auto-exported CSV result tables
+│   ├── figures/               # English diagnostic & SHAP beeswarm figures
+│   └── figures_zh/            # Publication-grade Chinese figures (PNG/PDF/SVG)
+├── research—paper/            # Full manuscript (Markdown / Word / PDF)
+└── requirements.txt           # Pinned Python dependencies
 ```
 
-## 4. 运行环境与一键复现
+---
 
-实证代码已在纯 CPU 环境（Python `3.13.9`）验证通过，主要依赖版本包括 `numpy 2.5.5`、`pandas 3.1.2`、`scipy 1.18.1`、`scikit-learn 1.9.1`、`networkx 3.7`、`lightgbm 4.7.0`、`xgboost 3.4.1`、`catboost 1.2.10`、`shap 0.54.1`、`matplotlib 3.11.2`。
+## Quick Start & Reproduction
 
 ```bash
-# 1. 安装依赖
+# 1. Install dependencies
 pip install -r requirements.txt
 
-# 2. 自动下载并解压 Elliptic 原始数据至 data/raw/
+# 2. Download and unpack the Elliptic Bitcoin Dataset into data/raw/
 python code/00_download_elliptic.py
 
-# 3. 运行全流程复现（支持 --clean 清零重跑、--download 自动下载、--skip-export 跳过 Word/PDF 导出）
+# 3. Run full end-to-end pipeline (--clean / --download / --skip-export supported)
 python code/00_master.py
 ```
 
-### 脚本与正文表图映射
+Core libraries: `networkx`, `lightgbm`, `xgboost`, `catboost`, `shap`, `scikit-learn`, `pandas`, `numpy`, `scipy`, `pyarrow`, `matplotlib`, `seaborn`.
 
-| 顺序 | 脚本路径 | 核心任务 | 对应输出与正文表图 |
-| :---: | :--- | :--- | :--- |
-| 0 | `code/00_download_elliptic.py` | 下载并解压 Elliptic 官方原始 CSV | `data/raw/*.csv` |
-| 1 | `code/01_eda_and_graph_features.py` | 跨期边为 0 与主键唯一性校验、12 维显式图拓扑构造及单变量检验 | `table1_eda_summary.csv`、`table1b_timestep_stats.csv`、`table1c_graph_feature_ttest.csv`（**表 3-1、表 3-3**） |
-| 2 | `code/02_train_ablation_models.py` | 特征消融（93/105/165/177 维）、防泄露验证寻优阈值与 1,000 次配对 Bootstrap 检验 | `table2_ablation_benchmark.csv`、`table2b_ablation_delta_ci.csv`（**表 4-1**） |
-| 3 | `code/03_temporal_drift_analysis.py` | 跨期静态 / 扩展 / 滑动窗口 / 2 期延迟滚动更新评估 | `table3_drift_summary.csv`、`table3b_per_step_metrics.csv`（**表 4-2**） |
-| 4 | `code/04_shap_and_robustness.py` | 全量测试集 TreeSHAP 归因与冲击漂移分解、多时间切分 / 权重 / 去枢纽稳健性检验 | `table4_shap_global.csv`、`table4b_shap_group_and_drift.csv`、`table4c_case_attributions.csv`、`table5_robustness.csv`（**表 4-3、表 4-4**） |
-| 5 | `code/06_export_chinese_figures.py` | 按期刊双栏规范导出 4 张中文高清图及对齐 / 碰撞质检报告 | `outputs/figures_zh/fig1_zh`–`fig4_zh`（**图 3-1、图 4-1 至图 4-3**） |
-| 6 | `code/07_export_manuscript_docx_pdf.py` | 将 Markdown 稿件与图表自动排版为三线表 Word 并导出 PDF | `research—paper/manuscript_zh.docx`、`manuscript_zh.pdf` |
+### Dataset Reference & Manuscript
 
-> 注：完整代码包含 `CatBoost` 对比结果（与主文梯度提升树结论一致）；为与正文 4 张中文图保持严格一一对应，正文主表聚焦逻辑回归、随机森林、LightGBM 与 XGBoost 四类模型。
+- **Dataset:** Elliptic Bitcoin Dataset (Elliptic & MIT-IBM Watson AI Lab) — [Kaggle](https://www.kaggle.com/datasets/ellipticco/elliptic-data-set) (Weber et al., *KDD '19 Workshop on Anomaly Detection in Finance*, arXiv:1908.02591).
+- **Full Manuscript (Chinese):** [`research—paper/manuscript_zh.pdf`](research—paper/manuscript_zh.pdf) | [`research—paper/manuscript_zh.md`](research—paper/manuscript_zh.md).
