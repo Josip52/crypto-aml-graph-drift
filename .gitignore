@@ -1,0 +1,28 @@
+# Python & virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Training logs & caches
+catboost_info/
+.licenses/
+outputs/master_run.log
+
+# Raw & processed datasets (see data/README.md for official source & download script)
+data/raw/*.csv
+data/raw/*.zip
+data/raw/*.part
+data/raw/.cache/
+data/processed/
+
+# Third-party reference PDFs & course template
+research—paper/papers/
+论文模板.docx
+
+# OS & Office temporary files
+.DS_Store
+Thumbs.db
+~$*.docx
+~$*.xlsx

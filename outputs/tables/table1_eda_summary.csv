@@ -1,0 +1,6 @@
+Split,Total_Nodes,Illicit,Licit,Unknown,Labeled,Illicit_Rate_Among_Labeled,Edges_Within_Step,Edges_Cross_Step
+Full Dataset (All Nodes),203769,4545,42019,157205,46564,0.0976,234355,0
+"Train Period (Steps 1-34, All)",136265,3462,26432,106371,29894,0.1158,234355,0
+"Test Period (Steps 35-49, All)",67504,1083,15587,50834,16670,0.065,234355,0
+"Test Pre-Shock (Steps 35-42, Labeled)",9983,914,9069,0,9983,0.0916,234355,0
+"Test Post-Shock (Steps 43-49, Labeled)",6687,169,6518,0,6687,0.0253,234355,0
